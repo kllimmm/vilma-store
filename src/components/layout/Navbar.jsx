@@ -9,41 +9,76 @@ import {
   Home,
   Download,
   Sparkles,
+  Search,
 } from 'lucide-react';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 
-export function Navbar({ onPrint, showPrint = false }) {
+export function Navbar({
+  onPrint,
+  showPrint = false,
+  searchQuery,
+  onSearchChange,
+}) {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { canInstall, promptInstall } = useInstallPrompt();
 
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const showSearch = typeof onSearchChange === 'function';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-white/60 bg-white/75 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          to="/"
-          className="flex items-center gap-3 group"
-          onClick={() => setMobileOpen(false)}
-        >
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] text-white shadow-lg shadow-blue-500/20 transition-transform group-hover:scale-105">
-            <Store className="h-5 w-5" />
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[#2563EB] shadow-sm ring-2 ring-white">
-              <Sparkles className="h-2.5 w-2.5" />
-            </span>
-          </div>
-          <div>
-            <span className="block text-base font-extrabold tracking-tight text-[#0F172A]">
-              Vilma Store
-            </span>
-            <span className="hidden sm:block text-[11px] font-medium text-slate-500 -mt-0.5">
-              Sari-Sari Price Guide
-            </span>
-          </div>
-        </Link>
+    <header className="no-print sticky top-0 z-40 border-b border-white/60 bg-white/90 backdrop-blur-xl">
+      <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/"
+            className="order-1 flex items-center gap-3 group shrink-0"
+            onClick={() => setMobileOpen(false)}
+          >
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] text-white shadow-lg shadow-blue-500/20 transition-transform group-hover:scale-105">
+              <Store className="h-5 w-5" />
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[#2563EB] shadow-sm ring-2 ring-white">
+                <Sparkles className="h-2.5 w-2.5" />
+              </span>
+            </div>
+            <div>
+              <span className="block text-base font-extrabold tracking-tight text-[#0F172A]">
+                Vilma Store
+              </span>
+              <span className="hidden sm:block text-[11px] font-medium text-slate-500 -mt-0.5">
+                Sari-Sari Price Guide
+              </span>
+            </div>
+          </Link>
 
-        <nav className="hidden sm:flex items-center gap-2">
+          {showSearch && (
+            <div className="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-xl md:mx-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="global-product-search"
+                  type="search"
+                  value={searchQuery || ''}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder="Search products..."
+                  aria-label="Search products"
+                  className="h-10 w-full rounded-xl bg-slate-100/90 pl-10 pr-9 text-sm text-[#0F172A] placeholder:text-slate-400 ring-1 ring-slate-200/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 transition-all"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          )}
+
+          <nav className="order-2 md:order-3 hidden sm:flex items-center gap-2 ml-auto">
           <Link
             to="/"
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
@@ -89,17 +124,18 @@ export function Navbar({ onPrint, showPrint = false }) {
             <LayoutDashboard className="h-4 w-4" />
             Dashboard
           </Link>
-        </nav>
+          </nav>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="sm:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 ring-1 ring-slate-200 text-slate-700 hover:bg-white shadow-sm"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="order-2 md:order-3 sm:hidden ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 ring-1 ring-slate-200 text-slate-700 hover:bg-white shadow-sm"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (

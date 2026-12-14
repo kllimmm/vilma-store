@@ -113,7 +113,12 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar showPrint={products.length > 0} onPrint={handlePrint} />
+      <Navbar
+        showPrint={products.length > 0}
+        onPrint={handlePrint}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
 
       <main className="no-print flex-1">
         <section className="relative overflow-hidden border-b border-slate-200/60">
@@ -183,8 +188,7 @@ export function HomePage() {
           {error && <ErrorBanner message={error} onRetry={refresh} />}
 
           <SearchFilterBar
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+            onFocusSearch={() => document.getElementById('global-product-search')?.focus()}
             categoryId={categoryId}
             onCategoryChange={setCategoryId}
             sortBy={sortBy}
