@@ -14,6 +14,7 @@ const DOC_KEY = 'catalog';
 const LS_KEY = 'vilma-store-data-v1';
 export const SCHEMA_VERSION = 1;
 export const APP_ID = 'vilma-store';
+export const CATALOG_SEED_VERSION = 2;
 
 export function uid() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -373,6 +374,26 @@ const DEFAULT_PRODUCTS = [
   ['Other Products', 'Rubber Band Small Pack', 10],
 ];
 
+function productImageUrl(name, categoryName) {
+  const label = encodeURIComponent(name.slice(0, 42));
+  const palettes = {
+    'Canned Goods': 'fef3c7/b45309',
+    'Beverages': 'dbeafe/1d4ed8',
+    'Snacks': 'ffedd5/c2410c',
+    'Biscuits and Bread': 'fef9c3/a16207',
+    'Instant Noodles': 'fee2e2/b91c1c',
+    'Condiments': 'ecfccb/4d7c0f',
+    'Rice and Grains': 'f5f5f4/57534e',
+    'Personal Care': 'fce7f3/be185d',
+    'Household Supplies': 'e0f2fe/0369a1',
+    'Frozen Products': 'cffafe/0e7490',
+    'School Supplies': 'ede9fe/6d28d9',
+    'Other Products': 'e2e8f0/334155',
+  };
+  const colors = palettes[categoryName] || 'eef4ff/2563eb';
+  return `https://placehold.co/600x600/${colors}?text=${label}&font=source-sans-pro`;
+}
+
 function seedProducts(categories) {
   const createdAt = nowIso();
   const byName = new Map(categories.map((category) => [category.name, category.id]));
@@ -383,7 +404,7 @@ function seedProducts(categories) {
     description: null,
     price: Number(Number(price).toFixed(2)),
     category_id: byName.get(categoryName) || null,
-    image_url: null,
+    image_url: productImageUrl(name, categoryName),
     image_path: null,
     is_featured: index < 12,
     is_published: true,
@@ -397,6 +418,7 @@ function emptyDocument() {
   const categories = seedCategories();
   return {
     schemaVersion: SCHEMA_VERSION,
+    catalogSeedVersion: CATALOG_SEED_VERSION,
     updatedAt: nowIso(),
     products: seedProducts(categories),
     categories,
@@ -423,11 +445,76 @@ function normalize(doc) {
   const base = doc && typeof doc === 'object' ? doc : {};
   return {
     schemaVersion: SCHEMA_VERSION,
+    catalogSeedVersion: Number(base.catalogSeedVersion) || 0,
     updatedAt: base.updatedAt || nowIso(),
     products: Array.isArray(base.products) ? base.products : [],
     categories: Array.isArray(base.categories) ? base.categories : [],
     priceHistory: Array.isArray(base.priceHistory) ? base.priceHistory : [],
   };
+}
+
+function mergeDefaultCatalog(doc) {
+  const next = normalize(doc);
+  if (next.catalogSeedVersion >= CATALOG_SEED_VERSION) return { doc: next, changed: false };
+
+  let changed = false;
+  const bySlug = new Map(next.categories.map((c) => [c.slug || slugify(c.name), c]));
+  const timestamp = nowIso();
+
+  PREDEFINED_CATEGORIES.forEach((name, index) => {
+    const slug = slugify(name);
+    if (!bySlug.has(slug)) {
+      const category = {
+        id: uid(),
+        name,
+        slug,
+        sort_order: index + 1,
+        created_at: timestamp,
+        updated_at: timestamp,
+      };
+      next.categories.push(category);
+      bySlug.set(slug, category);
+      changed = true;
+    }
+  });
+
+  const byCategoryName = new Map(next.categories.map((c) => [c.name, c.id]));
+  const byProductName = new Map(next.products.map((p) => [String(p.name || '').trim().toLowerCase(), p]));
+
+  DEFAULT_PRODUCTS.forEach(([categoryName, name, price], index) => {
+    const key = name.trim().toLowerCase();
+    const categoryId = byCategoryName.get(categoryName);
+    if (!categoryId) return;
+    const existing = byProductName.get(key);
+
+    if (!existing) {
+      const product = {
+        id: uid(),
+        name,
+        description: null,
+        price: Number(Number(price).toFixed(2)),
+        category_id: categoryId,
+        image_url: productImageUrl(name, categoryName),
+        image_path: null,
+        is_featured: index < 12,
+        is_published: true,
+        price_updated_at: timestamp,
+        created_at: timestamp,
+        updated_at: timestamp,
+      };
+      next.products.push(product);
+      byProductName.set(key, product);
+      changed = true;
+    } else if (!existing.image_url) {
+      existing.image_url = productImageUrl(name, categoryName);
+      existing.updated_at = timestamp;
+      changed = true;
+    }
+  });
+
+  next.catalogSeedVersion = CATALOG_SEED_VERSION;
+  if (changed) next.updatedAt = timestamp;
+  return { doc: next, changed: true };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -515,19 +602,18 @@ function writeToLocalStorage(doc) {
  * Read the whole catalog document. Seeds default categories on first run.
  */
 export async function readDocument() {
-  const db = await getDatabase();
-
-  if (db) {
-    const existing = await readFromIndexedDb(db);
-    if (existing) return normalize(existing);
-  } else {
-    const existing = readFromLocalStorage();
-    if (existing) return normalize(existing);
+  const existing = await readRawDocument();
+  if (!existing) {
+    const seeded = emptyDocument();
+    await writeDocument(seeded);
+    return seeded;
   }
 
-  const seeded = emptyDocument();
-  await writeDocument(seeded);
-  return seeded;
+  const { doc, changed } = mergeDefaultCatalog(existing);
+  if (changed || (existing.catalogSeedVersion || 0) !== doc.catalogSeedVersion) {
+    await writeDocument(doc);
+  }
+  return doc;
 }
 
 async function writeDocument(doc) {
@@ -542,6 +628,16 @@ async function writeDocument(doc) {
     navigator.storage.persist().catch(() => {});
   }
   return payload;
+}
+
+async function readRawDocument() {
+  const db = await getDatabase();
+  if (db) {
+    const existing = await readFromIndexedDb(db);
+    return existing ? normalize(existing) : null;
+  }
+  const existing = readFromLocalStorage();
+  return existing ? normalize(existing) : null;
 }
 
 /**
