@@ -14,7 +14,7 @@ const DOC_KEY = 'catalog';
 const LS_KEY = 'vilma-store-data-v1';
 export const SCHEMA_VERSION = 1;
 export const APP_ID = 'vilma-store';
-export const CATALOG_SEED_VERSION = 2;
+export const CATALOG_SEED_VERSION = 3;
 
 export function uid() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -374,24 +374,102 @@ const DEFAULT_PRODUCTS = [
   ['Other Products', 'Rubber Band Small Pack', 10],
 ];
 
+const PRODUCT_IMAGE_OVERRIDES = {
+  "Lucky Me! Pancit Canton Original 60g": "https://images.openfoodfacts.org/images/products/480/777/027/3704/front_en.20.400.jpg",
+  "Lucky Me! Pancit Canton Kalamansi 60g": "https://images.openfoodfacts.org/images/products/480/777/027/0222/front_en.49.400.jpg",
+  "Lucky Me! Pancit Canton Chilimansi 60g": "https://images.openfoodfacts.org/images/products/480/777/027/3674/front_en.73.400.jpg",
+  "Lucky Me! Pancit Canton Extra Hot 60g": "https://images.openfoodfacts.org/images/products/480/777/027/3681/front_en.67.400.jpg",
+  "Lucky Me! Pancit Canton Sweet & Spicy 60g": "https://images.openfoodfacts.org/images/products/480/777/027/3711/front_en.38.400.jpg",
+  "Lucky Me! Instant Mami Beef 55g": "https://images.openfoodfacts.org/images/products/480/777/027/0017/front_en.34.400.jpg",
+  "Lucky Me! Instant Mami Chicken 55g": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.38.400.jpg",
+  "Century Tuna Flakes in Oil 155g": "https://images.openfoodfacts.org/images/products/074/848/510/0081/front_en.41.400.jpg",
+  "Century Tuna Flakes in Oil 180g": "https://images.openfoodfacts.org/images/products/480/002/402/1446/front_en.18.400.jpg",
+  "Century Tuna Hot & Spicy 155g": "https://images.openfoodfacts.org/images/products/480/002/402/1453/front_en.16.400.jpg",
+  "Argentina Corned Beef 150g": "https://images.openfoodfacts.org/images/products/480/002/404/7057/front_en.4.400.jpg",
+  "Argentina Corned Beef 260g": "https://images.openfoodfacts.org/images/products/748/485/200/052/front_en.15.400.jpg",
+  "555 Sardines in Tomato Sauce 155g": "https://images.openfoodfacts.org/images/products/748/485/102/626/front_en.21.400.jpg",
+  "Spam Classic 250g": "https://images.openfoodfacts.org/images/products/003/760/013/8727/front_en.66.400.jpg",
+  "Spam Classic 340g": "https://images.openfoodfacts.org/images/products/003/760/012/1187/front_en.33.400.jpg",
+  "Nescafe 3-in-1 Original Sachet": "https://images.openfoodfacts.org/images/products/480/036/141/3113/front_en.3.400.jpg",
+  "Nescafe 3-in-1 Original Twin Pack": "https://images.openfoodfacts.org/images/products/480/036/133/2674/front_en.15.400.jpg",
+  "Kopiko Brown 3-in-1 Sachet": "https://images.openfoodfacts.org/images/products/480/009/211/1509/front_en.10.400.jpg",
+  "Kopiko Black 3-in-1 Sachet": "https://images.openfoodfacts.org/images/products/480/009/233/1419/front_en.13.400.jpg",
+  "Milo Sachet 22g": "https://images.openfoodfacts.org/images/products/480/036/141/0785/front_en.3.400.jpg",
+  "C2 Apple 355ml": "https://images.openfoodfacts.org/images/products/480/001/606/8010/front_en.34.400.jpg",
+  "C2 Lemon 355ml": "https://images.openfoodfacts.org/images/products/480/001/606/8027/front_en.4.400.jpg",
+  "Sting Energy Drink 330ml": "https://images.openfoodfacts.org/images/products/890/208/000/0227/front_en.81.400.jpg",
+  "Silver Swan Soy Sauce 385ml": "https://images.openfoodfacts.org/images/products/480/034/400/1970/front_en.3.400.jpg",
+  "Datu Puti Vinegar 385ml": "https://images.openfoodfacts.org/images/products/480/002/403/0813/front_en.4.400.jpg",
+  "Maggi Magic Sarap 16g": "https://images.openfoodfacts.org/images/products/480/036/141/3892/front_en.7.400.jpg",
+  "Magic Sarap 8g Sachet": "https://images.openfoodfacts.org/images/products/480/036/141/3892/front_en.7.400.jpg",
+  "Tang Orange Sachet 25g": "https://images.openfoodfacts.org/images/products/762/230/011/8679/front_en.66.400.jpg",
+  "Safeguard Soap 60g": "https://images.openfoodfacts.org/images/products/480/088/816/3601/front_en.4.400.jpg",
+  "Colgate Toothpaste 40g": "https://images.openfoodfacts.org/images/products/692/035/482/7792/front_en.13.400.jpg",
+  "Head & Shoulders Sachet 12ml": "https://images.openfoodfacts.org/images/products/800/184/105/4988/front_en.8.400.jpg",
+};
+
 function productImageUrl(name, categoryName) {
-  const label = encodeURIComponent(name.slice(0, 42));
-  const palettes = {
-    'Canned Goods': 'fef3c7/b45309',
-    'Beverages': 'dbeafe/1d4ed8',
-    'Snacks': 'ffedd5/c2410c',
-    'Biscuits and Bread': 'fef9c3/a16207',
-    'Instant Noodles': 'fee2e2/b91c1c',
-    'Condiments': 'ecfccb/4d7c0f',
-    'Rice and Grains': 'f5f5f4/57534e',
-    'Personal Care': 'fce7f3/be185d',
-    'Household Supplies': 'e0f2fe/0369a1',
-    'Frozen Products': 'cffafe/0e7490',
-    'School Supplies': 'ede9fe/6d28d9',
-    'Other Products': 'e2e8f0/334155',
+  if (PRODUCT_IMAGE_OVERRIDES[name]) return PRODUCT_IMAGE_OVERRIDES[name];
+  const n = String(name || '').toLowerCase();
+  const pick = (id) =>
+    `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=500&h=500&q=70`;
+
+  const exact = [
+    [/coke|pepsi|rc cola|royal|sprite|mountain dew|soft\s?drink/, '1622483767028-3f66f32aef97'],
+    [/water|wilkins|nature|summit/, '1548839140-29a749e1cf4d'],
+    [/coffee|nescafe|kopiko|great taste|3-in-1/, '1509042239860-f550ce710b93'],
+    [/milo|bear brand|energen|milk|yakult|dutch mill/, '1563636619-e9143da7973b'],
+    [/juice|zesto|minute maid|tang|nestea|c2/, '1600271886742-f049cd451bba'],
+    [/beer|red horse|san mig|pale pilsen|emperador|tanduay|gin|rhum/, '1608270586620-248524c67de9'],
+    [/energy drink|sting|cobra|gatorade/, '1622543925917-763c34d1a86e'],
+    [/corned beef|meatloaf|luncheon|spam|maling|beef loaf|karne norte/, '1607623814075-e51df1bdc82f'],
+    [/sardines|tuna|fresca|san marino|century/, '1599084993091-1cb5c0721cc6'],
+    [/pork|beans|liver spread|mechado|caldereta|afritada|sisig|wow ulam/, '1534483509719-3feaee7c30da'],
+    [/noodle|pancit canton|mami|batchoy|cup noodles|ramen/, '1612929633738-8fe44f7ec841'],
+    [/chips|piattos|nova|chippy|vcut|tortillos|clover|moby|cheese ring|roller coaster|snack/, '1599490659213-e2b9527bd087'],
+    [/cracker|skyflakes|fita|rebisco|sunflower|crisps|biscuit|cookie|oreo|cream-o|hansel|combi|presto|magic creams|marie|nissin wafer|bingo|crix/, '1558961363-fa8fdf82db35'],
+    [/bread|pandesal|tasty|mamon|ensaymada/, '1509440159596-0249088772ff'],
+    [/sugar|salt|pepper|magic sarap|knorr|sinigang|ajinomoto|vetsin|broth/, '1518110925495-5fe2f2a2820f'],
+    [/soy sauce|vinegar|patis|fish sauce|catsup|ketchup|sarsa|mang tomas/, '1472476443507-c7a5948772fc'],
+    [/cooking oil|oil/, '1474979266404-7eaacbcd87c5'],
+    [/rice|bigas|corn grits|mongo|munggo/, '1586201375761-83865001e31c'],
+    [/egg/, '1582722872445-44dc5f7e3c8f'],
+    [/dried|tuyo|danggit/, '1599487488170-d11ec9c172f0'],
+    [/shampoo|conditioner|soap|toothpaste|toothbrush|deodorant|lotion|cream silk|sunsilk|palmolive|head shoulders|pantene|rejoice|safeguard|colgate|close-up|hapee|silka|kojie|bioderm|modess|napkin|whisper|sisters|diaper|pampers|eq|cotton|alcohol|ointment|vicks|katinko|betadine|powder/, '1556228578-0d85b1a4d571'],
+    [/detergent|tide|surf|ariel|pride|wings|zonrox|bleach|joy|dishwashing|downy|fabric conditioner|scrub|scotch brite/, '1585421514738-01798e348b17'],
+    [/garbage|trash bag/, '1610557892470-55d9e80c0bce'],
+    [/match|lighter|candle|mosquito|katol|baygon/, '1523861751938-12193b4fa0df'],
+    [/tissue|toilet paper/, '1584556812952-905ffd0c611a'],
+    [/ice|hotdog|tocino|longganisa|lumpia|frozen/, '1566478989037-eec170784d0b'],
+    [/paper|notebook|ballpen|pencil|eraser|sharpener|crayons|ruler|glue|tape|envelope|plastic cover|index card/, '1456735190827-d1262f71b8a3'],
+    [/cigarette|marlboro|mighty|fortune|more menthol/, '1527099908998-5b73a5cda6c0'],
+    [/candy|maxx|white rabbit|potchi|menthos|fres|snow bear|gum|mentos|xo/, '1582058091505-f87a2e55a40f'],
+    [/load|sim card|sim/, '1511707171634-5f897ff02aa9'],
+    [/battery/, '1585776245991-cf89dd7fc73a'],
+    [/plastic|sando bag/, '1605600659908-0ef719419d41'],
+    [/hair tie|ponytail|safety pin|rubber band/, '1596462502278-27bfdc403348'],
+  ];
+
+  for (const [pattern, id] of exact) {
+    if (pattern.test(n)) return pick(id);
+  }
+
+  const byCategory = {
+    'Canned Goods': '1607623814075-e51df1bdc82f',
+    'Beverages': '1622483767028-3f66f32aef97',
+    'Snacks': '1599490659213-e2b9527bd087',
+    'Biscuits and Bread': '1558961363-fa8fdf82db35',
+    'Instant Noodles': '1612929633738-8fe44f7ec841',
+    'Condiments': '1472476443507-c7a5948772fc',
+    'Rice and Grains': '1586201375761-83865001e31c',
+    'Personal Care': '1556228578-0d85b1a4d571',
+    'Household Supplies': '1585421514738-01798e348b17',
+    'Frozen Products': '1566478989037-eec170784d0b',
+    'School Supplies': '1456735190827-d1262f71b8a3',
+    'Other Products': '1604719312566-8912e9227c6a',
   };
-  const colors = palettes[categoryName] || 'eef4ff/2563eb';
-  return `https://placehold.co/600x600/${colors}?text=${label}&font=source-sans-pro`;
+
+  return pick(byCategory[categoryName] || '1604719312566-8912e9227c6a');
 }
 
 function seedProducts(categories) {
@@ -505,10 +583,17 @@ function mergeDefaultCatalog(doc) {
       next.products.push(product);
       byProductName.set(key, product);
       changed = true;
-    } else if (!existing.image_url) {
-      existing.image_url = productImageUrl(name, categoryName);
-      existing.updated_at = timestamp;
-      changed = true;
+    } else {
+      const nextImage = productImageUrl(name, categoryName);
+      const isPlaceholder =
+        !existing.image_url ||
+        String(existing.image_url).includes('placehold.co/') ||
+        (existing.catalogSeedVersion !== CATALOG_SEED_VERSION && String(existing.image_url).includes('placehold.co'));
+      if (isPlaceholder && existing.image_url !== nextImage) {
+        existing.image_url = nextImage;
+        existing.updated_at = timestamp;
+        changed = true;
+      }
     }
   });
 
