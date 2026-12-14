@@ -13,26 +13,34 @@ describe('local-first store', () => {
     window.localStorage.clear();
   });
 
-  it('seeds the default categories on first read', async () => {
+  it('seeds the default categories and starter products on first read', async () => {
     const categories = await fetchCategories();
     expect(categories).toHaveLength(12);
     expect(categories[0].name).toBe('Canned Goods');
+
+    const products = await fetchProducts();
+    expect(products.length).toBeGreaterThan(200);
+    expect(products.some((p) => p.name === 'Lucky Me! Pancit Canton Original 60g')).toBe(true);
+    expect(products.some((p) => p.name === 'Coke Mismo 290ml')).toBe(true);
   });
 
   it('creates products and records price history when the price changes', async () => {
     const categories = await fetchCategories();
+    const before = (await fetchProducts()).length;
     const created = await createProduct({
-      name: '555 Sardines 155g',
+      name: 'Test Sardines 155g',
       price: 24,
       categoryId: categories[0].id,
     });
     expect(created.category.name).toBe('Canned Goods');
 
     const products = await fetchProducts();
-    expect(products).toHaveLength(1);
+    expect(products).toHaveLength(before + 1);
+    const added = products.find((p) => p.id === created.id);
+    expect(added).toBeTruthy();
 
-    await updateProduct(products[0], {
-      name: '555 Sardines 155g',
+    await updateProduct(added, {
+      name: 'Test Sardines 155g',
       price: 26,
       categoryId: categories[0].id,
     });
@@ -43,23 +51,23 @@ describe('local-first store', () => {
   });
 
   it('exports a backup and restores it on the same device', async () => {
-    const categories = await fetchCategories();
-    await createProduct({
-      name: 'SkyFlakes Crackers',
-      price: 8,
-      categoryId: categories[0].id,
-    });
-
     const backup = await buildBackup();
-    expect(backup.products).toHaveLength(1);
-    expect(backup.categories.length).toBeGreaterThan(0);
+    expect(backup.products.length).toBeGreaterThan(200);
+    expect(backup.categories.length).toBe(12);
 
-    await clearAllData();
-    expect(await fetchProducts()).toHaveLength(0);
+    const replacement = {
+      ...backup,
+      products: [backup.products[0]],
+      priceHistory: [],
+    };
 
-    await importBackup(JSON.parse(JSON.stringify(backup)), 'replace');
+    await importBackup(JSON.parse(JSON.stringify(replacement)), 'replace');
     const restored = await fetchProducts();
     expect(restored).toHaveLength(1);
-    expect(restored[0].name).toBe('SkyFlakes Crackers');
+    expect(restored[0].name).toBe(replacement.products[0].name);
+
+    await clearAllData();
+    const reset = await fetchProducts();
+    expect(reset.length).toBeGreaterThan(200);
   });
 });

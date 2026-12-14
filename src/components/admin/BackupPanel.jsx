@@ -149,10 +149,10 @@ export function BackupPanel({ onDataChanged }) {
   };
 
   const handleClear = async () => {
-    setClearing(true);
+      setClearing(true);
     try {
       await clearAllData();
-      showToast('All data cleared. Default categories restored.', 'info');
+      showToast('All data cleared. Default catalog restored.', 'info');
       setConfirmClear(false);
       await refreshStats();
       await onDataChanged?.();
@@ -330,8 +330,8 @@ export function BackupPanel({ onDataChanged }) {
           <div>
             <h2 className="text-base font-bold text-[#0F172A]">Clear All Data</h2>
             <p className="text-xs text-slate-500">
-              Removes every product and price record on this device and restores the
-              default categories. Download a backup first.
+              Removes all products and price history on this device and restores the
+              default sari-sari store catalog. Download a backup first.
             </p>
           </div>
           <button
