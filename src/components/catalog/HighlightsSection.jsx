@@ -5,9 +5,9 @@ function HighlightStrip({ title, icon: Icon, badgeColor, items, onSelectProduct,
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_1px_4px_rgba(15,23,42,0.03)]">
+    <div className="ios-card rounded-[22px] p-4 sm:p-5">
       <div className="flex items-center gap-2">
-        <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${badgeColor}`}>
+        <div className={`flex h-9 w-9 items-center justify-center rounded-2xl shadow-sm ${badgeColor}`}>
           <Icon className="h-4 w-4" />
         </div>
         <h2 className="text-sm font-bold text-[#0F172A]">{title}</h2>
@@ -19,7 +19,7 @@ function HighlightStrip({ title, icon: Icon, badgeColor, items, onSelectProduct,
             key={item.id}
             type="button"
             onClick={() => onSelectProduct(item)}
-            className="group flex w-full items-center justify-between gap-3 py-2.5 text-left rounded-xl px-2 -mx-2 hover:bg-[#F8FAFC] transition-colors"
+            className="ios-press group -mx-2 flex w-full items-center justify-between gap-3 rounded-2xl px-2 py-2.5 text-left hover:bg-[#F8FAFC]/90"
           >
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-[#0F172A] group-hover:text-[#2563EB] transition-colors">

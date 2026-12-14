@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Package, Printer } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUp, LayoutDashboard, Package, Printer, Search } from 'lucide-react';
 import { useCatalog } from '../hooks/useCatalog';
 import { useToast } from '../hooks/useToast';
 import {

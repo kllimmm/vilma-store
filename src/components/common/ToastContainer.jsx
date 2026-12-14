@@ -2,9 +2,9 @@ import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useToast } from '../../hooks/useToast';
 
 const STYLES = {
-  success: 'bg-white border-blue-200 text-[#0F172A]',
-  error: 'bg-white border-red-200 text-red-900',
-  info: 'bg-white border-sky-200 text-[#0F172A]',
+  success: 'bg-white/95 border-blue-200/80 text-[#0F172A]',
+  error: 'bg-white/95 border-red-200/90 text-red-900',
+  info: 'bg-white/95 border-sky-200/80 text-[#0F172A]',
 };
 
 const ICONS = {
@@ -27,16 +27,16 @@ export function ToastContainer() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`flex items-center gap-3 rounded-xl border px-4 py-3 shadow-lg transition-all ${
+          className={`animate-pop-in flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-xl transition-all ${
             STYLES[toast.type] || STYLES.info
           }`}
         >
           {ICONS[toast.type] || ICONS.info}
-          <p className="text-sm font-medium flex-1">{toast.message}</p>
+          <p className="text-sm font-semibold flex-1">{toast.message}</p>
           <button
             type="button"
             onClick={() => dismissToast(toast.id)}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="ios-press rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Dismiss notification"
           >
             <X className="h-4 w-4" />

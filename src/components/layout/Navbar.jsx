@@ -27,8 +27,8 @@ export function Navbar({
   const showSearch = typeof onSearchChange === 'function';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-white/60 bg-white/90 backdrop-blur-xl">
-      <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6 lg:px-8">
+    <header className="no-print sticky top-0 z-40 border-b border-white/70 bg-white/85 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-2xl">
+      <div className="mx-auto max-w-6xl px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/"
@@ -62,14 +62,14 @@ export function Navbar({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search products..."
                   aria-label="Search products"
-                  className="h-10 w-full rounded-xl bg-slate-100/90 pl-10 pr-9 text-sm text-[#0F172A] placeholder:text-slate-400 ring-1 ring-slate-200/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 transition-all"
+                  className="ios-control h-11 w-full rounded-2xl pl-10 pr-9 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-100"
                 />
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => onSearchChange('')}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                    className="ios-press absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-white/90 hover:text-slate-700"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -129,7 +129,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="order-2 md:order-3 sm:hidden ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 ring-1 ring-slate-200 text-slate-700 hover:bg-white shadow-sm"
+            className="ios-press order-2 md:order-3 sm:hidden ml-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/90 ring-1 ring-slate-200 text-slate-700 hover:bg-white shadow-sm"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -139,7 +139,7 @@ export function Navbar({
       </div>
 
       {mobileOpen && (
-        <div className="sm:hidden border-t border-slate-100/80 bg-white/95 backdrop-blur-xl px-4 py-3 space-y-1.5">
+        <div className="animate-float-in sm:hidden border-t border-white/70 bg-white/92 px-4 py-3 space-y-1.5 backdrop-blur-2xl">
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}

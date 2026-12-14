@@ -14,15 +14,15 @@ export function CategoryChips({
   return (
     <div
       aria-label="Browse by category"
-      className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+      className="no-scrollbar flex items-center gap-2 overflow-x-auto py-1 sm:flex-wrap sm:overflow-visible"
     >
       <button
         type="button"
         onClick={() => onSelectCategory('all')}
-        className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors ${
+        className={`ios-press shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-sm ring-1 ring-white/70 active:scale-95 ${
           selectedCategoryId === 'all'
-            ? 'bg-[#2563EB] text-white shadow-xs'
-            : 'bg-white text-slate-600 border border-slate-200/80 hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+            ? 'bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white shadow-md shadow-blue-500/20'
+            : 'ios-control text-slate-600 hover:text-[#2563EB]'
         }`}
       >
         <span>All Items</span>
@@ -45,10 +45,10 @@ export function CategoryChips({
             key={cat.id}
             type="button"
             onClick={() => onSelectCategory(isActive ? 'all' : cat.id)}
-            className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors ${
+            className={`ios-press shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold shadow-sm ring-1 ring-white/70 active:scale-95 ${
               isActive
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'bg-white text-slate-600 border border-slate-200/80 hover:border-blue-200 hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+                ? 'bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white shadow-md shadow-blue-500/20'
+                : 'ios-control text-slate-600 hover:text-[#2563EB]'
             }`}
           >
             <span>{cat.name}</span>

@@ -32,19 +32,19 @@ export function ProductCard({ product, onOpenDetail, onShare }) {
       tabIndex={0}
       role="button"
       aria-label={`Edit ${product.name}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_16px_30px_rgba(37,99,235,0.12)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
+      className="ios-card ios-press group flex flex-col overflow-hidden rounded-[22px] hover:-translate-y-1.5 hover:shadow-[0_24px_50px_rgba(37,99,235,0.16)] active:scale-[0.985] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/20"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-slate-50 to-white p-3">
+      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50/60 p-3">
         {product.image_url && !imgError ? (
           <img
             src={product.image_url}
             alt={product.name}
             loading="lazy"
             onError={() => setImgError(true)}
-            className="h-full w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full rounded-2xl object-contain drop-shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl bg-[#EFF6FF]/70 text-blue-300/80">
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#EFF6FF]/80 to-white/70 text-blue-300/80">
             <Package className="h-10 w-10" />
           </div>
         )}
@@ -52,13 +52,13 @@ export function ProductCard({ product, onOpenDetail, onShare }) {
         {(product.is_featured || recentlyUpdated) && (
           <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
             {product.is_featured && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2 py-1 text-[10px] font-semibold text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#2563EB]/95 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur">
                 <Star className="h-2.5 w-2.5 fill-white" />
                 Featured
               </span>
             )}
             {recentlyUpdated && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[#0F172A] px-2 py-1 text-[10px] font-semibold text-white shadow-sm">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#0F172A]/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur">
                 <Sparkles className="h-2.5 w-2.5 text-[#38BDF8]" />
                 Updated
               </span>
@@ -76,7 +76,7 @@ export function ProductCard({ product, onOpenDetail, onShare }) {
             onClick={handleShareClick}
             title="Copy product link"
             aria-label={`Copy share link for ${product.name}`}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 ring-slate-200/70 transition-colors ${
+            className={`ios-press inline-flex h-9 w-9 items-center justify-center rounded-full shadow-sm ring-1 ring-slate-200/70 backdrop-blur ${
               copied
                 ? 'bg-emerald-50 text-emerald-600'
                 : 'bg-white/95 text-slate-400 hover:bg-[#EFF6FF] hover:text-[#2563EB]'
@@ -106,7 +106,7 @@ export function ProductCard({ product, onOpenDetail, onShare }) {
               <span className="truncate">{formatDateTime(lastUpdated)}</span>
             </p>
           </div>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-colors group-hover:bg-[#2563EB] group-hover:text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EFF6FF] to-blue-50 text-[#2563EB] shadow-sm transition-colors group-hover:from-[#2563EB] group-hover:to-[#3B82F6] group-hover:text-white">
             <Pencil className="h-4 w-4" />
           </div>
         </div>

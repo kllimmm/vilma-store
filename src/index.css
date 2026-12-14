@@ -7,10 +7,14 @@
     --color-bg: #F8FAFC;
     --color-text: #0F172A;
     --color-accent: #38BDF8;
+    --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ios-shadow: 0 10px 30px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --ios-shadow-hover: 0 22px 50px rgba(37, 99, 235, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
   }
 
   html {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+      'Segoe UI', Inter, Roboto, sans-serif;
     background-color: #F8FAFC;
     color: #0F172A;
     scroll-behavior: smooth;
@@ -24,20 +28,222 @@
     background-color: #F8FAFC;
     color: #0F172A;
     background-image:
-      radial-gradient(1200px 500px at 10% -10%, rgba(37, 99, 235, 0.10), transparent 60%),
-      radial-gradient(900px 400px at 90% 0%, rgba(56, 189, 248, 0.10), transparent 55%);
+      radial-gradient(1100px 520px at 8% -12%, rgba(37, 99, 235, 0.12), transparent 60%),
+      radial-gradient(900px 420px at 92% -4%, rgba(56, 189, 248, 0.13), transparent 58%),
+      radial-gradient(rgba(15, 23, 42, 0.032) 0.7px, transparent 0.7px);
+    background-size: auto, auto, 6px 6px;
+  }
+
+  button,
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    display: none;
   }
 
   ::selection {
     background: #bfdbfe;
     color: #0f172a;
   }
+}
 
-  button:not(:disabled),
-  a[href],
-  select:not(:disabled) {
-    cursor: pointer;
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
   }
+
+  .ios-card {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--ios-shadow);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+  }
+
+  .ios-control {
+    background: rgba(248, 250, 252, 0.92);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.045);
+    transition: background-color 0.25s var(--ios-ease), box-shadow 0.25s var(--ios-ease),
+      transform 0.25s var(--ios-ease);
+  }
+
+  .ios-control:focus {
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .ios-press {
+    transition: transform 0.25s var(--ios-ease), box-shadow 0.25s var(--ios-ease),
+      background-color 0.25s var(--ios-ease), border-color 0.25s var(--ios-ease);
+  }
+
+  .ios-press:active {
+    transform: scale(0.975);
+  }
+
+  .ios-backdrop {
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+  }
+
+  .ios-sheet {
+    box-shadow: 0 -20px 60px rgba(15, 23, 42, 0.22), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  }
+
+  .ios-modal {
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow:
+      0 28px 80px rgba(15, 23, 42, 0.24),
+      0 4px 16px rgba(37, 99, 235, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  .ios-dock {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .ios-input {
+    background: rgba(248, 250, 252, 0.94);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.045);
+    transition: background-color 0.25s var(--ios-ease), box-shadow 0.25s var(--ios-ease);
+  }
+
+  .ios-input:focus {
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .ios-toggle {
+    appearance: none;
+    position: relative;
+    width: 44px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #cbd5e1;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+    transition: background-color 0.3s var(--ios-ease), box-shadow 0.3s var(--ios-ease);
+  }
+
+  .ios-toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    height: 20px;
+    width: 20px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+    transition: transform 0.3s var(--ios-ease);
+  }
+
+  .ios-toggle:checked {
+    background: #2563EB;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .ios-toggle:checked::after {
+    transform: translateX(18px);
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  70% {
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shutter-flash {
+  0% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-float-in {
+  animation: float-in 0.45s var(--ios-ease) both;
+}
+
+.animate-sheet-in {
+  animation: sheet-up 0.38s var(--ios-ease) both;
+}
+
+.animate-pop-in {
+  animation: pop-in 0.35s var(--ios-ease) both;
+}
+
+.animate-backdrop-in {
+  animation: backdrop-in 0.25s var(--ios-ease) both;
+}
+
+.animate-shutter {
+  animation: shutter-flash 0.32s ease-out both;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -49,19 +255,18 @@
   scrollbar-width: none;
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-@keyframes float-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-float-in {
-  animation: float-in 0.35s ease-out both;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Hide interactive chrome when printing the catalog price list */
