@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Clock, Package, Share2, Sparkles, Star } from 'lucide-react';
+import { Check, Clock, Package, Pencil, Share2, Sparkles, Star } from 'lucide-react';
 import {
   formatDateTime,
   formatPeso,
@@ -31,76 +31,84 @@ export function ProductCard({ product, onOpenDetail, onShare }) {
       }}
       tabIndex={0}
       role="button"
-      aria-label={`View details for ${product.name}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_10px_24px_rgba(37,99,235,0.10)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
+      aria-label={`Edit ${product.name}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_16px_30px_rgba(37,99,235,0.12)] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/30"
     >
-      {/* Full image — object-contain so nothing is ever cropped */}
-      <div className="relative aspect-square w-full overflow-hidden bg-white p-2">
+      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-slate-50 to-white p-3">
         {product.image_url && !imgError ? (
           <img
             src={product.image_url}
             alt={product.name}
             loading="lazy"
             onError={() => setImgError(true)}
-            className="h-full w-full rounded-lg object-contain"
+            className="h-full w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-[#EFF6FF]/70 text-blue-300/80">
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl bg-[#EFF6FF]/70 text-blue-300/80">
             <Package className="h-10 w-10" />
           </div>
         )}
 
-        {/* Short badges, Shopee-style */}
         {(product.is_featured || recentlyUpdated) && (
-          <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
+          <div className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
             {product.is_featured && (
-              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#2563EB] px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2 py-1 text-[10px] font-semibold text-white shadow-sm">
                 <Star className="h-2.5 w-2.5 fill-white" />
                 Featured
               </span>
             )}
             {recentlyUpdated && (
-              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#38BDF8] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F172A] shadow-xs">
-                <Sparkles className="h-2.5 w-2.5" />
+              <span className="inline-flex items-center gap-1 rounded-lg bg-[#0F172A] px-2 py-1 text-[10px] font-semibold text-white shadow-sm">
+                <Sparkles className="h-2.5 w-2.5 text-[#38BDF8]" />
                 Updated
               </span>
             )}
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={handleShareClick}
-          title="Copy product link"
-          aria-label={`Copy share link for ${product.name}`}
-          className={`absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full shadow-xs ring-1 ring-slate-200/70 transition-colors ${
-            copied
-              ? 'bg-emerald-50 text-emerald-600'
-              : 'bg-white/95 text-slate-400 hover:bg-[#EFF6FF] hover:text-[#2563EB]'
-          }`}
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
-        </button>
+        <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-[#2563EB] shadow-sm ring-1 ring-slate-200/70 opacity-0 translate-y-1 transition-all group-hover:opacity-100 group-hover:translate-y-0">
+            <Pencil className="h-3 w-3" />
+            Tap to edit
+          </span>
+          <button
+            type="button"
+            onClick={handleShareClick}
+            title="Copy product link"
+            aria-label={`Copy share link for ${product.name}`}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 ring-slate-200/70 transition-colors ${
+              copied
+                ? 'bg-emerald-50 text-emerald-600'
+                : 'bg-white/95 text-slate-400 hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+            }`}
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Body */}
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
-        <span className="truncate text-[11px] font-medium text-[#2563EB]">
+      <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-2.5">
+        <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-[#2563EB]/80">
           {product.category?.name || 'Uncategorized'}
         </span>
 
-        <h3 className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-[#0F172A] transition-colors group-hover:text-[#2563EB]">
+        <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-[#0F172A] transition-colors group-hover:text-[#2563EB]">
           {product.name}
         </h3>
 
-        <div className="mt-auto pt-2">
-          <div className="text-lg font-bold tracking-tight text-[#2563EB] sm:text-xl">
-            {formatPeso(product.price)}
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <div>
+            <div className="text-xl font-extrabold tracking-tight text-[#0F172A]">
+              {formatPeso(product.price)}
+            </div>
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
+              <Clock className="h-3 w-3 shrink-0" />
+              <span className="truncate">{formatDateTime(lastUpdated)}</span>
+            </p>
           </div>
-          <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
-            <Clock className="h-3 w-3 shrink-0" />
-            <span className="truncate">Updated {formatDateTime(lastUpdated)}</span>
-          </p>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] transition-colors group-hover:bg-[#2563EB] group-hover:text-white">
+            <Pencil className="h-4 w-4" />
+          </div>
         </div>
       </div>
     </article>

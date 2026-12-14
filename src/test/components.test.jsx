@@ -57,7 +57,8 @@ describe('HomePage catalog experience', () => {
       </ToastProvider>
     );
 
-    expect(screen.getByText('Your Everyday Store Price Guide.')).toBeInTheDocument();
+    expect(screen.getByText(/organized and easy/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Tap any product to edit instantly').length).toBeGreaterThan(0);
     expect(screen.getAllByText('555 Sardines 155g').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Coca-Cola Mismo 295ml').length).toBeGreaterThan(0);
 
@@ -72,8 +73,8 @@ describe('HomePage catalog experience', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('555 Sardines 155g')).not.toBeInTheDocument();
 
-    const clearBtn = screen.getByRole('button', { name: /clear filters/i });
-    fireEvent.click(clearBtn);
+    const clearBtns = screen.getAllByRole('button', { name: /clear filters/i });
+    fireEvent.click(clearBtns[clearBtns.length - 1]);
 
     expect(
       screen.getByText(
