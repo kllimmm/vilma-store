@@ -7,13 +7,14 @@ import {
   getRecentlyAddedProducts,
   getRecentlyUpdatedProducts,
 } from '../utils/catalogFilter';
+import { updateProduct } from '../services/productsService';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { SearchFilterBar } from '../components/catalog/SearchFilterBar';
 import { CategoryChips } from '../components/catalog/CategoryChips';
 import { HighlightsSection } from '../components/catalog/HighlightsSection';
 import { ProductCard } from '../components/catalog/ProductCard';
-import { ProductModal } from '../components/catalog/ProductModal';
+import { ProductFormModal } from '../components/admin/ProductFormModal';
 import { PrintablePriceList } from '../components/catalog/PrintablePriceList';
 import { CatalogSkeleton } from '../components/common/LoadingState';
 import { EmptyState } from '../components/common/EmptyState';
@@ -27,7 +28,9 @@ export function HomePage() {
   const [categoryId, setCategoryId] = useState('all');
   const [sortBy, setSortBy] = useState('updated_desc');
   const [featuredOnly, setFeaturedOnly] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
 
   const filteredProducts = useMemo(
     () =>
@@ -82,6 +85,25 @@ export function HomePage() {
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleOpenEdit = (product) => {
+    setEditingProduct(product);
+    setFormOpen(true);
+  };
+
+  const handleSaveProduct = async (values) => {
+    if (!editingProduct) return;
+    setSavingProduct(true);
+    try {
+      await updateProduct(editingProduct, values);
+      showToast(`Updated "${values.name}"`, 'success');
+      setFormOpen(false);
+      setEditingProduct(null);
+      await refresh();
+    } finally {
+      setSavingProduct(false);
+    }
   };
 
   const activeCategoryName =
@@ -197,7 +219,7 @@ export function HomePage() {
                   <ProductCard
                     key={product.id}
                     product={product}
-                    onOpenDetail={setSelectedProduct}
+                    onOpenDetail={handleOpenEdit}
                     onShare={handleShare}
                   />
                 ))}
@@ -210,7 +232,7 @@ export function HomePage() {
             <HighlightsSection
               recentlyAdded={recentlyAdded}
               recentlyUpdated={recentlyUpdated}
-              onSelectProduct={setSelectedProduct}
+              onSelectProduct={handleOpenEdit}
             />
           )}
         </div>
@@ -221,10 +243,16 @@ export function HomePage() {
         activeCategoryName={activeCategoryName}
       />
 
-      <ProductModal
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        onShare={handleShare}
+      <ProductFormModal
+        open={formOpen}
+        product={editingProduct}
+        categories={categories}
+        saving={savingProduct}
+        onClose={() => {
+          setFormOpen(false);
+          setEditingProduct(null);
+        }}
+        onSubmit={handleSaveProduct}
       />
 
       <Footer />
